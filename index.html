@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="Gestión de comandas de restaurante con arquitectura local-first.">
+  <title>Comandas · Local First</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Comandas, inicio">
+      <span class="brand-mark">C</span>
+      <span>comandas<span class="brand-light">/local</span></span>
+    </a>
+    <div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionText">Comprobando conexión…</span></div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">OPERACIONES · RESTAURANTE</p>
+      <h1>Panel de comandas</h1>
+      <p class="muted">Guarda primero en este dispositivo. Sincroniza cuando tengas conexión.</p>
+    </section>
+
+    <section class="stats" aria-label="Resumen de comandas">
+      <article class="stat"><span class="stat-label">Total comandas</span><strong id="totalCount">0</strong><span class="stat-note">En este dispositivo</span></article>
+      <article class="stat"><span class="stat-label">Pendientes</span><strong id="pendingCount">0</strong><span class="stat-note">Por sincronizar</span></article>
+      <article class="stat"><span class="stat-label">Servidas</span><strong id="servedCount">0</strong><span class="stat-note">Completadas</span></article>
+    </section>
+
+    <section class="workspace">
+      <form id="orderForm" class="panel form-panel">
+        <div class="panel-heading"><div><p class="eyebrow">NUEVA ORDEN</p><h2>Añadir comanda</h2></div><span class="step">01</span></div>
+        <label for="tableInput">Mesa</label>
+        <input id="tableInput" name="mesa" type="text" placeholder="Ej. Mesa 4" maxlength="40" required>
+        <label for="dishInput">Plato o bebida</label>
+        <input id="dishInput" name="plato" type="text" placeholder="Ej. Hamburguesa completa" maxlength="100" required>
+        <button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Añadir comanda</button>
+        <p class="microcopy">La orden se guarda inmediatamente en localStorage.</p>
+      </form>
+
+      <section class="panel list-panel" aria-labelledby="ordersTitle">
+        <div class="panel-heading"><div><p class="eyebrow">SEGUIMIENTO</p><h2 id="ordersTitle">Comandas activas</h2></div><span id="listCount" class="count-pill">0</span></div>
+        <div id="emptyState" class="empty-state"><span class="empty-icon">☷</span><strong>No hay comandas todavía</strong><span>Añade una orden para empezar.</span></div>
+        <div id="ordersList" class="orders-list" aria-live="polite"></div>
+        <div class="sync-footer">
+          <div><strong id="syncSummary">Todo sincronizado</strong><span id="syncHint">Los cambios se conservan en este dispositivo.</span></div>
+          <button id="syncButton" class="button button-secondary" type="button">Simular sincronización</button>
+        </div>
+      </section>
+    </section>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+  </main>
+  <footer class="footer">Práctica educativa · Local-first / Offline-first</footer>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

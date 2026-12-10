@@ -1,0 +1,23 @@
+schema: spec-driven
+context: |
+  Proyecto educativo en español: comandas-local-first.
+  Frontend obligatorio: HTML, CSS y JavaScript vanilla.
+  El dispositivo es la fuente de lectura y escritura inmediata.
+  La red solo se usa para la sincronización explícita de cambios pendientes.
+rules:
+  proposal:
+    - Escribir en español y acotar cada cambio a una evolución verificable.
+  specs:
+    - Usar requisitos comprobables y escenarios concretos.
+    - Distinguir comportamiento local y comportamiento HTTP remoto.
+  design:
+    - Mantener separado el almacenamiento local del transporte HTTP.
+    - Centralizar la URL del backend en config.js.
+  tasks:
+    - Dividir la ejecución en tareas pequeñas y comprobables en navegador.
+    - No marcar una tarea como completada antes de validar su resultado.
+operations:
+  apply:
+    guidance:
+      - Ejecutar una tarea cada vez y detenerse si una prueba falla.
+      - Ejecutar npm test y npm run check antes de cerrar cada cambio.
