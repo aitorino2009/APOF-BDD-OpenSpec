@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/server-comandas.json
+data/server-comandas.json.tmp
+.DS_Store
