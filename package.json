@@ -1,0 +1,15 @@
+{
+  "name": "apof-bdd-openspec",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Práctica de comandas Local-First con HTML, CSS, JavaScript y OpenSpec.",
+  "scripts": {
+    "test": "node --test",
+    "api": "node server.js",
+    "check": "node --check app.js && node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
