@@ -9,7 +9,7 @@
   const emptyState = document.querySelector("#emptyState");
   const feedback = document.querySelector("#feedback");
   const syncButton = document.querySelector("#syncButton");
-  const API_URL = window.APP_CONFIG?.API_URL?.trim() || "";
+  const API_URL = window.APP_CONFIG?.API_URL?.trim().replace(/\/+$/, "") || "";
 
   let orders = [];
 
@@ -51,16 +51,32 @@
     document.querySelector("#connectionText").textContent = online ? "Con conexión" : "Modo sin conexión";
   }
 
+  async function loadInitialOrders() {
+    if (API_URL) {
+      try {
+        const response = await fetch(API_URL, { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("La API respondió " + response.status);
+        const remote = await response.json();
+        if (!Array.isArray(remote)) throw new Error("La API no devolvió una lista de comandas");
+        return remote;
+      } catch (error) {
+        console.warn("API inicial no disponible; se utilizará el JSON local:", error);
+      }
+    }
+
+    const response = await fetch("./data/comandas.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("No se pudo cargar data/comandas.json");
+    return response.json();
+  }
+
   async function initialise() {
+    // Si existe una copia local válida, no se hace ningún GET remoto.
     const cached = readLocal();
     if (cached) {
       orders = cached;
     } else {
-      // El JSON solo se consulta cuando todavía no existe una copia local válida.
-      const response = await fetch("./data/comandas.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("No se pudo cargar data/comandas.json");
-      orders = await response.json();
-      orders = orders.map((order) => ({
+      const initial = await loadInitialOrders();
+      orders = initial.map((order) => ({
         ...order,
         id: String(order.id),
         sincronizado: true
@@ -152,6 +168,7 @@
       return;
     }
     syncButton.disabled = true;
+    let confirmed = 0;
     try {
       for (const snapshot of pending) {
         const method = snapshot.syncAction === "create" ? "POST" : "PUT";
@@ -167,12 +184,13 @@
           current.sincronizado = true;
           delete current.syncAction;
           saveLocal();
+          confirmed += 1;
         }
       }
-      showFeedback("Sincronización completada correctamente.");
+      showFeedback("Sincronización completada: " + confirmed + " comanda(s) confirmada(s).");
     } catch (error) {
       console.error(error);
-      showFeedback("No se pudo sincronizar. Las comandas siguen guardadas localmente.", true);
+      showFeedback("Sincronización parcial (" + confirmed + " confirmada[s]). El resto sigue guardado localmente y pendiente.", true);
     } finally {
       syncButton.disabled = false;
       render();
@@ -180,7 +198,7 @@
   }
 
   function simulateSync() {
-    orders = orders.map((order) => ({ ...order, sincronizado: true, syncAction: undefined }));
+    orders = orders.map((order) => ({ ...order, sincronizado: true }));
     orders.forEach((order) => delete order.syncAction);
     saveLocal();
     render();
